@@ -2,32 +2,34 @@
 
 ## Product intent & audience
 
-- Vite + React loyihasi; tibbiyot/sog'liqni saqlash platformasi ekanligi aniqlandi.
-- Uch panel arxitekturasi: Admin, Doktor (Doctor), Bemor (Patient) panellari.
-- Foydalanuvchi so'rovi o'zbek tilida keladi; javoblar va UI matnlari o'zbek tilida beriladi.
-- Loyiha bo'yicha taqdimot slaydlari talab qilingan va ilova ichida alohida sahifa sifatida qo'shildi (8 slayd).
+- Vite + React tibbiyot/sog'liqni saqlash platformasi; uch panel arxitekturasi: Admin, Doktor, Bemor.
+- Investorlar uchun yo'naltirilgan: sayt birinchi ko'rinishda 8 slaydli pitch deck (investitsiya taqdimoti) ko'rsatadi.
+- Foydalanuvchi so'rovlari o'zbek tilida; javoblar va UI matnlari o'zbek tilida.
+- Pitch deck tuzilishi: 1) Muqova, 2) Muammo, 3) Yechim (uch panelli platforma), 4) Mahsulot (ishlayotgan namoyish), 5) Bozor hajmi (TAM/SAM/SOM, "Raqamli O'zbekiston"), 6) Biznes model (B2G obuna, B2C premium, B2B hamkorlik), 7) Raqobatdagi ustunlik (mahalliy fokus, uch tilda), 8) Investitsiya taklifi (mablag' maqsadi, 12 oylik maqsadlar).
 
 ## Brand personality & voice
 
-- Rasmiy, lekin tushunarli o'zbek tilidagi muloqot; taqdimot matnlari loyiha kontekstiga mos.
-- Professionallik va tizimlilik ta'kidlangan (panelga ajratilgan rollar).
+- Rasmiy, tushunarli o'zbek tilidagi muloqot; professionallik va tizimlilik ta'kidlangan.
+- Investorlar uchun kontent ishbilarmonlik, raqamlarga asoslangan va ishonch uyg'otadigan ohangda.
 
 ## Visual design & UX direction
 
-- To'q (dark) fonda asoslangan dizayn; har bir bo'lim/mavzu o'z rang aktsenti bilan ajratiladi.
-- Slayd sahifasi: nav tugmalari ("Keyingi"/"Orqaga"), klaviatura strelkalari bilan navigatsiya, pastda nuqtalar (dots) orqali slayd tanlash.
-- Oxirgi slaydda "Ilovani ochish" CTA tugmasi — admin panelga yo'naltiradi.
-- Slaydlar kirish (bosh) sahifasiga ulangan; sayt ochilganda birinchi slayd ko'rinadi.
+- To'q (dark) fon; har bir slayd/mavzu o'z rang aktsenti bilan ajratiladi.
+- Slayd navigatsiyasi: "Keyingi"/"Orqaga" tugmalari, klaviatura strelkalari, pastdagi nuqtalar (dots).
+- Qo'shimcha imkoniyatlar: to'liq ekran rejimi, avtomatik namoyish (har ~9 soniyada slayd almashadi).
+- Oxirgi slaydda "Ilovani ochish" CTA — admin panelga yo'naltiradi.
+- Slaydlar kirish sahifasi sifatida sayt ochilganda birinchi ko'rinadi.
 
 ## Decisions, constraints & rationale
 
-- Slaydlar alohida fayl/fayllar sifatida ilova ichida qo'shildi — ko'rish va boshqarish qulayligi uchun.
-- Kirish sahifasida mavjud bo'lmagan `Auth`/login komponentiga bog'langan xato aniqlandi va tuzatildi: admin va doktor panellari o'z login oynalarini to'g'ri ochadi.
-- Build jarayonida mavjud bo'lmagan importlar (`Auth`) build muvaffaqiyatsizligiga olib keladi — importlarni tekshirish zarur.
+- Slaydlar alohida fayl(lar)sifatida ilova ichida qo'shilgan — ko'rish va boshqarish qulayligi uchun; hozircha statik kontent.
+- Pitch deck mazmuni avvalgi umumiy taqdimotdan investor formatiga moslab qayta yozildi, barcha navigatsiya imkoniyatlari saqlab qolindi.
+- Kirish sahifasidagi mavjud bo'lmagan `Auth` komponentiga bog'liq xato tuzatilgan: admin va doktor panellari o'z login oynalarini to'g'ri ochadi. Mavjud bo'lmagan importlar build muvaffaqiyatsizligiga olib keladi — importlarni tekshirish zarur.
 - Rollarga asoslangan login oqimi mavjud; autentifikatsiya talablari va maxfiy ma'lumotlarni xavfsiz saqlash talabi qo'llaniladi (parol/tokenlar xotirada saqlanmaydi).
 
 ## Open questions & assumptions
 
-- Bemor (Patient) panelining aniq imkoniyatlari to'liq aniqlanmagan — keyingi so'rovlarda aniqlashtirish kerak.
+- Slaydlardagi raqamlar (37 mln aholi, 100 mahalla maqsadi, TAM/SAM/SOM ko'rsatkichlari) taxminiy namona — real ma'lumotlar foydalanuvchidan kutilmoqda.
+- Bemor panelining aniq imkoniyatlari to'liq aniqlanmagan.
 - Loyiha nomi va brending hujjatlarda aniq ko'rsatilmagan.
-- Slaydlar statik yoki ma'lumotlardan dinamik generatsiya qilinishi kerakligi aniqlanmagan (hozircha statik kontent).
+- Slaydlar statik yoki dinamik generatsiya qilinishi kerakligi aniqlanmagan (hozircha statik).

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   HeartPulse, ShieldCheck, Stethoscope, Pill, Globe, Languages,
-  Smartphone, ChevronRight, ChevronLeft, Target, Layers,
+  Smartphone, ChevronRight, ChevronLeft, Target, Layers, Users,
   Star, ArrowRight, Play, Pause, Maximize, Minimize, Home
 } from 'lucide-react';
 
@@ -11,104 +11,104 @@ const slides = [
     icon: HeartPulse,
     accent: 'cyan',
     title: "Sog'lom Mahalla 2",
-    subtitle: 'Mahalla shifokori va bemorlarni bir tizimda bog\'laydigan raqamli salomatlik platformasi',
-    tag: 'Loyiha taqdimoti',
+    subtitle: 'Mahalla shifokori va bemorlarni bir tizimda bog\'laydigan raqamli salomatlik platformasi — investorlar uchun investitsiya taklifi',
+    tag: 'Investitsiya taklifi',
     bullets: [
-      'Vrachlar ro\'yxatga olish va boshqarish tizimi',
-      'Bemorlarga dori rejimi va parxez tayinlash',
-      'Bemorlar uchun shaxsiy onlayn kabinet',
-      'O\'zbek, rus va ingliz tillarida ishlash'
+      'Savdo: O\'zbekistonda 37 million aholi, faqat 1,5% rivojlangan raqamli tibbiyot',
+      'Ishlaydigan mahsulot: uch panelli platforma allaqachun tayyor va namoyish qilingan',
+      'Kengayish modeli: bir mahalla bilan boshlab, butun respublikaga targ\'ib qilish',
+      'Bizga qo\'shiling: dastlabki bosqichga investitsiya — tez o\'sish imkoniyati'
     ]
   },
   {
     id: 'muammo',
     icon: Target,
     accent: 'orange',
-    title: 'Muammo va maqsad',
-    subtitle: 'Hozirgi kunda mahalla shifokorlari bemorlar kuzatuvini qog\'ozda yuritadi',
+    title: 'Katta muammo — katta bozor',
+    subtitle: 'Mahalla shifokorlari bemorlar kuzatuvini hozirgacha qog\'ozda yuritadi',
     bullets: [
       'Dori qabul qilinishi qog\'ozda nazorat qilinadi — ma\'lumot yo\'qoladi',
       'Bemor dori vaqtini eslab qolishi qiyin, parxez jadvali yo\'q',
-      'Vrachlar ro\'yxati markazlashgan emas',
-      'Yechim: bitta tizim — uchta alohida panel, har rolda o\'z imkoniyati'
+      'Vrachlar ro\'yxati markazlashgan emas — tirik aloqa yo\'q',
+      'Natija: davolanish samaradorligi past, takroriy qabul qimmatga tushadi'
     ]
   },
   {
-    id: 'arxitektura',
+    id: 'yechim',
     icon: Layers,
     accent: 'blue',
-    title: 'Uch panel arxitekturasi',
+    title: 'Yechimimiz: uch panelli platforma',
     subtitle: 'Har bir foydalanuvchi roli uchun alohida kirish va alohida imkoniyatlar',
     bullets: [
       'Admin — vrachlarni ro\'yxatga oladi, tizimni boshqaradi',
       'Doktor — bemorni qabul qiladi, dori va parxez tayinlaydi',
       'Bemor — o\'z dorilarini ko\'radi, shifokorga baho beradi',
-      'Panellar orasida bir tugma bosish orqali o\'tish mumkin'
+      'O\'zbek, rus va ingliz tillarida — butun mamlakat bo\'ylab ishlashga tayyor'
     ]
   },
   {
-    id: 'admin',
-    icon: ShieldCheck,
-    accent: 'cyan',
-    title: 'Admin paneli',
-    subtitle: 'Tizim boshqaruv markazi',
-    bullets: [
-      'Yangi vrachlarni ro\'yxatga olish formasi (F.I.Sh, mutaxassislik, telefon)',
-      'Ro\'yxatdan o\'tgan vrachlar jadvali va o\'chirish imkoniyati',
-      'Har bir vrach faolligi ko\'rsatkichi (progress bar)',
-      'Tizimga kirish himoyalangan, chiqish tugmasi mavjud'
-    ]
-  },
-  {
-    id: 'doktor',
-    icon: Stethoscope,
-    accent: 'blue',
-    title: 'Doktor paneli',
-    subtitle: 'Bemorlarni qabul qilish va nazorat qilish',
-    bullets: [
-      'Yangi bemor qo\'shish: kasallik darajasi (yengil / o\'rta / og\'ir)',
-      'Dori nomi, qabul vaqti va parxez stolini tayinlash',
-      'Tizim bemorga avtomatik kirish ID va 6 xonali parol yaratadi',
-      'Bemorlar jadvali: kim dori ichgan, kim ichmagan — statistika bilan'
-    ]
-  },
-  {
-    id: 'bemor',
-    icon: Pill,
-    accent: 'purple',
-    title: 'Bemor paneli',
-    subtitle: 'Shaxsiy salomatlik kabineti',
-    bullets: [
-      'Doktor bergan ID va parol bilan kirish',
-      '"Mening dorilarim" — dori nomi, vaqti va parxez ko\'rinadi',
-      'Shifokor ma\'lumotlari va telefon raqami bir joyda',
-      'Shifokorga yulduzcha bilan baho va fikr-mulohaza yozish'
-    ]
-  },
-  {
-    id: 'texnik',
+    id: 'mahsulot',
     icon: Smartphone,
     accent: 'green',
-    title: 'Texnik yechim',
-    subtitle: 'Zamonaviy va tezkor veb-texnologiyalar',
+    title: 'Mahsulot allaqachun ishlaydi',
+    subtitle: 'Faqat g\'oya emas — to\'liq ishlaydigan namoyish qilingan mahsulot',
     bullets: [
-      'React + Vite — tez yuklanadigan zamonaviy ilova',
-      'Tailwind CSS — chiroyli, moslashuvchan dizayn (telefonda ham ishlaydi)',
-      'i18next — uch tilda: o\'zbek, rus, ingliz (bir bosishda almashadi)',
-      'PWA tayyor: ilovani telefonga o\'rnatish mumkin'
+      'Admin paneli: vrachlar ro\'yxati, tizim boshqaruvi, faollik ko\'rsatkichlari',
+      'Doktor paneli: bemor qabuli, avtomatik ID va parol yaratish, dori nazorati',
+      'Bemor paneli: dori rejimi, parxez, shifokorga onlayn baho berish',
+      'PWA texnologiyasi: ilovani telefonga o\'rnatish mumkin — alohida dastur shart emas'
     ]
   },
   {
-    id: 'yakun',
+    id: 'bozor',
+    icon: Users,
+    accent: 'cyan',
+    title: 'Bozor hajmi va imkoniyat',
+    subtitle: 'O\'zbekistonda raqamli salomatlik bozori hozir boshlanmoqda',
+    bullets: [
+      'TAM: 37 million aholi, 10 000+ mahalla va oilaviy poliklinika',
+      'SAM: shahar va tuman markazlari — 8 million foydalanuvchi segmenti',
+      'SOM: birinchi yilda 100 mahalla, 2 000+ shifokor va 50 000 bemor maqsadi',
+      'Davlat dasturlari: "Raqamli O\'zbekiston" strategiyasi bilan to\'g\'ri keladi'
+    ]
+  },
+  {
+    id: 'biznesmodel',
     icon: Star,
     accent: 'orange',
-    title: 'Yakun va keyingi qadamlar',
-    subtitle: 'Loyiha tayyor va rivojlantirish uchun ochiq',
+    title: 'Biznes model',
+    subtitle: 'Barqaror daromad oqimlari — obuna va hamkorlik',
     bullets: [
-      'Mavjud: uch panel, bemor kuzatuvi, tildarlik, chiroyli dizayn',
-      'Keyingi: ma\'lumotlarni bulutli bazaga ko\'chirish (har qurilmadan ishlashi uchun)',
-      'Keyingi: SMS orqali eslatma yuborish',
-      'Keyingi: shifokor bilan onlayn muloqot va qo\'ng\'iroq'
+      'B2G: mahalla va poliklinikalar uchun oylik obuna (har shifokor uchun)',
+      'B2C: bemorlar uchun qo\'shimcha premium xizmatlar (eslatma, oilaviy kabinet)',
+      'B2B: dori va vitamin sotuvchilari bilan hamkorlik — reklama va ma\'lumot tahlili',
+      'Model: arzon kirish — ko\'p foydalanuvchi — barqaror daromad'
+    ]
+  },
+  {
+    id: 'raqobat',
+    icon: ShieldCheck,
+    accent: 'blue',
+    title: 'Raqobatdagi ustunligimiz',
+    subtitle: 'Nega aynan bizning yechim g\'olib bo\'ladi',
+    bullets: [
+      'Mahalliy fokus: mahalla shifokori va bemor o\'rtasidagi bog\'lovchi bo\'g\'in',
+      'Uch tilda ishlash — boshqa raqobatchilar faqat rus tilida',
+      'Texnik jihatdan tez va arzon: zamonaviy veb-texnologiyalar, kam xarajat',
+      'Kirish to\'sig\'i past: har qanday qurilmadan ishlaydi, o\'rnatish shart emas'
+    ]
+  },
+  {
+    id: 'taklif',
+    icon: Star,
+    accent: 'orange',
+    title: 'Investitsiya taklifi',
+    subtitle: 'Keyingi bosqichga chiqish uchun sherik izlaymiz',
+    bullets: [
+      'Mablag\' maqsadi: bulutli baza, SMS eslatmalar, mobil ilova va marketing',
+      'Maqsad: 12 oyda 100 mahalla, 2 000 shifokor va 50 000 faol bemor',
+      'Keyingi qadamlar: shifokor bilan onlayn muloqot, tahliliy hisobotlar',
+      'Taklif: bugun demo bilan tanishing — keyingi savol sizniki'
     ]
   }
 ];
@@ -187,7 +187,7 @@ export default function Presentation() {
         <div className="flex items-center gap-2 sm:gap-3">
           <span className="hidden sm:flex items-center gap-2 text-sm text-slate-400">
             <Languages className="w-4 h-4 text-cyan-400" />
-            Taqdimot rejimi
+            Investitsiya taqdimoti
           </span>
           <button
             onClick={() => setAuto((v) => !v)}
