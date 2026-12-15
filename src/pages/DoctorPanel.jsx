@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import Auth from '../components/Auth';
+import DoctorLogin from './DoctorLogin';
 import { Globe, ChevronDown, LogOut, User, CheckCircle, XCircle, Activity, HeartPulse, PlusCircle, Utensils } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -56,7 +56,7 @@ export default function DoctorPanel() {
     setNewPatient({ name: '', diseaseLevel: 'yengil', medicine: '', time: '', diet: '' });
   };
 
-  if (!user) return <Auth role="doctor" themeColor="blue" onLoginSuccess={setUser} />;
+  if (!user) return <DoctorLogin onLoginSuccess={setUser} />;
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-doctor font-sans text-white">

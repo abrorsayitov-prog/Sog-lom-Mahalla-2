@@ -1,0 +1,225 @@
+import React, { useState, useEffect } from 'react';
+import {
+  HeartPulse, ShieldCheck, Stethoscope, Pill, Users, Globe, Languages,
+  Smartphone, ChevronRight, ChevronLeft, Target, Layers, MonitorSmartphone,
+  Star, ArrowRight, Clock, Utensils, MessageSquare
+} from 'lucide-react';
+
+const slides = [
+  {
+    id: 'title',
+    icon: HeartPulse,
+    accent: 'cyan',
+    title: "Sog'lom Mahalla 2",
+    subtitle: 'Mahalla shifokori va bemorlarni bir tizimda bog\'laydigan raqamli salomatlik platformasi',
+    tag: 'Loyiha taqdimoti',
+    bullets: [
+      'Vrachlar ro\'yxatga olish va boshqarish tizimi',
+      'Bemorlarga dori rejimi va parxez tayinlash',
+      'Bemorlar uchun shaxsiy onlayn kabinet',
+      'O\'zbek, rus va ingliz tillarida ishlash'
+    ]
+  },
+  {
+    id: 'muammo',
+    icon: Target,
+    accent: 'orange',
+    title: 'Muammo va maqsad',
+    subtitle: 'Hozirgi kunda mahalla shifokorlari bemorlar kuzatuvini qog\'ozda yuritadi',
+    bullets: [
+      'Dori qabul qilinishi qog\'ozda nazorat qilinadi — ma\'lumot yo\'qoladi',
+      'Bemor dori vaqtini eslab qolishi qiyin, parxez jadvali yo\'q',
+      'Vrachlar ro\'yxati markazlashgan emas',
+      'Yechim: bitta tizim — uchta alohida panel, har rolda o\'z imkoniyati'
+    ]
+  },
+  {
+    id: 'arxitektura',
+    icon: Layers,
+    accent: 'blue',
+    title: 'Uch panel arxitekturasi',
+    subtitle: 'Har bir foydalanuvchi roli uchun alohida kirish va alohida imkoniyatlar',
+    bullets: [
+      'Admin — vrachlarni ro\'yxatga oladi, tizimni boshqaradi',
+      'Doktor — bemorni qabul qiladi, dori va parxez tayinlaydi',
+      'Bemor — o\'z dorilarini ko\'radi, shifokorga baho beradi',
+      'Panellar orasida bir tugma bosish orqali o\'tish mumkin'
+    ]
+  },
+  {
+    id: 'admin',
+    icon: ShieldCheck,
+    accent: 'cyan',
+    title: 'Admin paneli',
+    subtitle: 'Tizim boshqaruv markazi',
+    bullets: [
+      'Yangi vrachlarni ro\'yxatga olish formasi (F.I.Sh, mutaxassislik, telefon)',
+      'Ro\'yxatdan o\'tgan vrachlar jadvali va o\'chirish imkoniyati',
+      'Har bir vrach faolligi ko\'rsatkichi (progress bar)',
+      'Tizimga kirish himoyalangan, chiqish tugmasi mavjud'
+    ]
+  },
+  {
+    id: 'doktor',
+    icon: Stethoscope,
+    accent: 'blue',
+    title: 'Doktor paneli',
+    subtitle: 'Bemorlarni qabul qilish va nazorat qilish',
+    bullets: [
+      'Yangi bemor qo\'shish: kasallik darajasi (yengil / o\'rta / og\'ir)',
+      'Dori nomi, qabul vaqti va parxez stolini tayinlash',
+      'Tizim bemorga avtomatik kirish ID va 6 xonali parol yaratadi',
+      'Bemorlar jadvali: kim dori ichgan, kim ichmagan — statistika bilan'
+    ]
+  },
+  {
+    id: 'bemor',
+    icon: Pill,
+    accent: 'purple',
+    title: 'Bemor paneli',
+    subtitle: 'Shaxsiy salomatlik kabineti',
+    bullets: [
+      'Doktor bergan ID va parol bilan kirish',
+      '"Mening dorilarim" — dori nomi, vaqti va parxez ko\'rinadi',
+      'Shifokor ma\'lumotlari va telefon raqami bir joyda',
+      'Shifokorga yulduzcha bilan baho va fikr-mulohaza yozish'
+    ]
+  },
+  {
+    id: 'texnik',
+    icon: Smartphone,
+    accent: 'green',
+    title: 'Texnik yechim',
+    subtitle: 'Zamonaviy va tezkor veb-texnologiyalar',
+    bullets: [
+      'React + Vite — tez yuklanadigan zamonaviy ilova',
+      'Tailwind CSS — chiroyli, moslashuvchan dizayn (telefonda ham ishlaydi)',
+      'i18next — uch tilda: o\'zbek, rus, ingliz (bir bosishda almashadi)',
+      'PWA tayyor: ilovani telefonga o\'rnatish mumkin'
+    ]
+  },
+  {
+    id: 'yakun',
+    icon: Star,
+    accent: 'orange',
+    title: 'Yakun va keyingi qadamlar',
+    subtitle: 'Loyiha tayyor va rivojlantirish uchun ochiq',
+    bullets: [
+      'Mavjud: uch panel, bemor kuzatuvi, tildarlik, chiroyli dizayn',
+      'Keyingi: ma\'lumotlarni bulutli bazaga ko\'chirish (har qurilmadan ishlashi uchun)',
+      'Keyingi: SMS orqali eslatma yuborish',
+      'Keyingi: shifokor bilan onlayn muloqot va qo\'ng\'iroq'
+    ]
+  }
+];
+
+const accentStyles = {
+  cyan: { text: 'text-cyan-300', border: 'border-cyan-500/30', bg: 'bg-cyan-500/10', glow: 'from-cyan-500/20' },
+  blue: { text: 'text-blue-300', border: 'border-blue-500/30', bg: 'bg-blue-500/10', glow: 'from-blue-500/20' },
+  purple: { text: 'text-violet-300', border: 'border-violet-500/30', bg: 'bg-violet-500/10', glow: 'from-violet-500/20' },
+  orange: { text: 'text-orange-300', border: 'border-orange-500/30', bg: 'bg-orange-500/10', glow: 'from-orange-500/20' },
+  green: { text: 'text-emerald-300', border: 'border-emerald-500/30', bg: 'bg-emerald-500/10', glow: 'from-emerald-500/20' }
+};
+
+export default function Presentation() {
+  const [index, setIndex] = useState(0);
+  const slide = slides[index];
+  const a = accentStyles[slide.accent];
+  const Icon = slide.icon;
+
+  const next = () => setIndex((i) => Math.min(i + 1, slides.length - 1));
+  const prev = () => setIndex((i) => Math.max(i - 1, 0));
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') next();
+      if (e.key === 'ArrowLeft') prev();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-white font-sans relative overflow-hidden flex flex-col">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-900/30 via-slate-950 to-slate-950"></div>
+      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full blur-[130px] bg-gradient-radial ${a.glow} to-transparent opacity-60`}></div>
+
+      <header className="relative z-10 flex justify-between items-center px-6 py-4 bg-slate-900/60 backdrop-blur-md border-b border-white/10">
+        <div className="flex items-center gap-2 text-cyan-400 font-bold tracking-wider">
+          <HeartPulse className="w-5 h-5" /> Sog'lom Mahalla 2
+        </div>
+        <div className="flex items-center gap-3 text-sm text-slate-400">
+          <Languages className="w-4 h-4 text-cyan-400" />
+          <span>Taqdimot rejimi</span>
+        </div>
+      </header>
+
+      <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8">
+        <div key={slide.id} className="w-full max-w-4xl animate-[fadeIn_0.4s_ease-out]">
+          <div className={`bg-slate-900/60 backdrop-blur-xl border ${a.border} rounded-3xl shadow-2xl p-8 sm:p-12`}>
+            <div className="flex items-center gap-4 mb-8">
+              <div className={`w-16 h-16 ${a.bg} ${a.text} rounded-2xl flex items-center justify-center border ${a.border}`}>
+                <Icon className="w-8 h-8" />
+              </div>
+              <div>
+                <p className={`text-xs font-bold uppercase tracking-widest ${a.text}`}>{slide.tag || 'Slayd'}</p>
+                <h2 className="text-3xl sm:text-4xl font-black">{slide.title}</h2>
+              </div>
+            </div>
+
+            <p className="text-lg text-slate-300 mb-8 border-l-4 pl-4 border-slate-600/50 leading-relaxed">{slide.subtitle}</p>
+
+            <ul className="space-y-4">
+              {slide.bullets.map((b, i) => (
+                <li key={i} className="flex items-start gap-3 bg-slate-950/40 rounded-2xl p-4 border border-white/5 hover:border-white/15 transition-colors">
+                  <span className={`mt-0.5 w-7 h-7 shrink-0 rounded-lg ${a.bg} ${a.text} flex items-center justify-center text-sm font-bold`}>{i + 1}</span>
+                  <span className="text-slate-200 leading-relaxed">{b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </main>
+
+      <footer className="relative z-10 px-6 py-5 bg-slate-900/60 backdrop-blur-md border-t border-white/10">
+        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+          <button
+            onClick={prev}
+            disabled={index === 0}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-800 border border-white/10 hover:bg-slate-700 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            <ChevronLeft className="w-5 h-5" /> Orqaga
+          </button>
+
+          <div className="flex items-center gap-2">
+            {slides.map((s, i) => (
+              <button
+                key={s.id}
+                onClick={() => setIndex(i)}
+                aria-label={`${i + 1}-slayd`}
+                className={`h-2.5 rounded-full transition-all ${i === index ? 'w-8 bg-cyan-400' : 'w-2.5 bg-slate-600 hover:bg-slate-500'}`}
+              />
+            ))}
+            <span className="ml-3 text-sm text-slate-400 font-mono">{index + 1} / {slides.length}</span>
+          </div>
+
+          {index < slides.length - 1 ? (
+            <button
+              onClick={next}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-cyan-500 to-blue-600 hover:shadow-lg hover:shadow-cyan-500/30 transition-all"
+            >
+              Keyingi <ChevronRight className="w-5 h-5" />
+            </button>
+          ) : (
+            <a
+              href="/admin"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-orange-500 to-amber-600 hover:shadow-lg hover:shadow-orange-500/30 transition-all"
+            >
+              Ilovani ochish <ArrowRight className="w-5 h-5" />
+            </a>
+          )}
+        </div>
+      </footer>
+    </div>
+  );
+}

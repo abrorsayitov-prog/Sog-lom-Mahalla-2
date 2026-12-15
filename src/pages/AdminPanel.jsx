@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Auth from '../components/Auth';
+import AdminLogin from '../components/AdminLogin';
 import { Globe, ChevronDown, UserPlus, Users, LogOut, Trash2, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,7 +15,7 @@ export default function AdminPanel() {
   };
 
   // Agar foydalanuvchi kirmagan bo'lsa, Kirish oynasini ko'rsat
-  if (!user) return <Auth role="admin" themeColor="cyan" onLoginSuccess={setUser} />;
+  if (!user) return <AdminLogin onLoginSuccess={setUser} />;
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-slate-950 font-sans text-white">

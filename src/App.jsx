@@ -3,12 +3,13 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AdminPanel from './pages/AdminPanel';
 import DoctorPanel from './pages/DoctorPanel';
 import PatientPanel from './pages/PatientPanel';
+import Presentation from './pages/Presentation';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/admin" replace />} />
+        <Route path="/" element={<Presentation />} />
         <Route path="/admin/*" element={<AdminPanel />} />
         <Route path="/doctor/*" element={<DoctorPanel />} />
         <Route path="/patient/*" element={<PatientPanel />} />
