@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { jsPDF } from 'jspdf';
 import {
   HeartPulse, ShieldCheck, Stethoscope, Pill, Globe, Languages,
   Smartphone, ChevronRight, ChevronLeft, Target, Layers, Users,
-  Star, ArrowRight, Play, Pause, Maximize, Minimize, Home
+  Star, ArrowRight, Play, Pause, Maximize, Minimize, Home, FileDown, Loader2
 } from 'lucide-react';
 
 const slides = [
@@ -127,6 +128,7 @@ export default function Presentation() {
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const slide = slides[index];
   const a = accentStyles[slide.accent];
@@ -169,6 +171,36 @@ export default function Presentation() {
     }
   };
 
+  const exportPdf = async () => {
+    setExporting(true);
+    setAuto(false);
+    try {
+      const { default: html2canvas } = await import('html2canvas');
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'px', format: [1280, 720] });
+
+      for (let i = 0; i < slides.length; i++) {
+        setIndex(i);
+        // Slayd almashinishi va animatsiya tugashini kutamiz
+        await new Promise((r) => setTimeout(r, 300));
+        const el = document.getElementById('slide-card');
+        if (!el) continue;
+        const canvas = await html2canvas(el, {
+          scale: 2,
+          backgroundColor: '#020617',
+          logging: false,
+          useCORS: true
+        });
+        const img = canvas.toDataURL('image/jpeg', 0.92);
+        if (i > 0) doc.addPage([1280, 720], 'landscape');
+        doc.addImage(img, 'JPEG', 0, 0, 1280, 720);
+      }
+
+      doc.save("Sog'lom-Mahalla-2-investitsiya-taqdimoti.pdf");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-950 text-white font-sans relative overflow-hidden flex flex-col">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-900/30 via-slate-950 to-slate-950"></div>
@@ -197,6 +229,24 @@ export default function Presentation() {
             {auto ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           </button>
           <button
+            onClick={exportPdf}
+            disabled={exporting}
+            title="Taqdimotni PDF sifatida yuklab olish"
+            className="flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25 transition-all disabled:opacity-50 disabled:cursor-wait"
+          >
+            {exporting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span className="hidden sm:inline">PDF tayyorlanmoqda...</span>
+              </>
+            ) : (
+              <>
+                <FileDown className="w-4 h-4" />
+                <span className="hidden sm:inline">PDF yuklab olish</span>
+              </>
+            )}
+          </button>
+          <button
             onClick={toggleFullscreen}
             title="To'liq ekran"
             className="p-2.5 rounded-xl bg-slate-800/80 border border-white/10 text-slate-300 hover:bg-slate-700 transition-all"
@@ -214,7 +264,7 @@ export default function Presentation() {
 
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-8 py-6">
         <div key={slide.id} className="w-full max-w-4xl animate-[fadeIn_0.4s_ease-out]">
-          <div className={`bg-slate-900/60 backdrop-blur-xl border ${a.border} rounded-3xl shadow-2xl p-6 sm:p-12`}>
+          <div id="slide-card" className={`bg-slate-900/60 backdrop-blur-xl border ${a.border} rounded-3xl shadow-2xl p-6 sm:p-12`}>
             <div className="flex items-center gap-4 mb-8">
               <div className={`w-16 h-16 shrink-0 ${a.bg} ${a.text} rounded-2xl flex items-center justify-center border ${a.border}`}>
                 <Icon className="w-8 h-8" />
