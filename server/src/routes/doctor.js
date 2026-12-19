@@ -2,6 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { authRequired } from '../auth.js';
 import { randomDigits, todayStr } from '../db.js';
+import { limitError } from '../plan.js';
 
 const LEVELS = ['yengil', 'orta', 'ogir'];
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -33,13 +34,16 @@ export default function doctorRoutes(db) {
     if (!name || !medicine || !TIME_RE.test(time) || !LEVELS.includes(level)) return res.status(400).json({ error: 'Maydonlarni to\'g\'ri to\'ldiring' });
     if (name.length > 120 || medicine.length > 200 || diet.length > 200) return res.status(400).json({ error: 'Matn juda uzun' });
 
+    const blocked = limitError(db, req.hospital, 'patients');
+    if (blocked) return res.status(402).json({ error: blocked });
+
     let loginId;
     do { loginId = `PAT-${randomDigits(4)}`; } while (db.prepare('SELECT 1 FROM users WHERE login = ?').get(loginId));
     const password = randomDigits(6);
 
     const create = db.transaction(() => {
-      const u = db.prepare('INSERT INTO users (role, login, name, password_hash) VALUES (?,?,?,?)')
-        .run('patient', loginId, name, bcrypt.hashSync(password, 12));
+      const u = db.prepare('INSERT INTO users (role, hospital_id, login, name, password_hash) VALUES (?,?,?,?,?)')
+        .run('patient', req.hospital.id, loginId, name, bcrypt.hashSync(password, 12));
       db.prepare('INSERT INTO patients (user_id, doctor_id, disease_level, medicine, time, diet) VALUES (?,?,?,?,?,?)')
         .run(u.lastInsertRowid, req.user.id, level, medicine, time, diet);
       return u.lastInsertRowid;

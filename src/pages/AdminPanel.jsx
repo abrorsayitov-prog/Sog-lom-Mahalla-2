@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLogin from '../components/AdminLogin';
-import { Globe, ChevronDown, UserPlus, Users, LogOut, Trash2, ShieldCheck } from 'lucide-react';
+import { Globe, ChevronDown, UserPlus, Users, LogOut, Trash2, ShieldCheck, KeyRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api';
@@ -12,12 +12,14 @@ export default function AdminPanel() {
   const { user, loading, logout } = useAuth();
   const [doctors, setDoctors] = useState([]);
   const [form, setForm] = useState({ name: '', specialty: '', phone: '' });
-  const [created, setCreated] = useState(null);
+  const [created, setCreated] = useState(null); // yangi shifokor login/paroli (bir marta ko'rsatiladi)
   const [error, setError] = useState('');
+  const [hospital, setHospital] = useState(null);
   const isAdmin = user?.role === 'admin';
 
   const loadDoctors = useCallback(() => {
     api.get('/admin/doctors').then((d) => setDoctors(d.doctors)).catch((e) => setError(e.message));
+    api.get('/admin/hospital').then((d) => setHospital(d.hospital)).catch(() => {});
   }, []);
 
   useEffect(() => { if (isAdmin) loadDoctors(); }, [isAdmin, loadDoctors]);
@@ -36,6 +38,11 @@ export default function AdminPanel() {
   const removeDoctor = async (id) => {
     if (!window.confirm("Shifokor va uning barcha bemorlari o'chiriladi. Davom etasizmi?")) return;
     try { await api.del(`/admin/doctors/${id}`); loadDoctors(); } catch (err) { setError(err.message); }
+  };
+
+  const resetDoctorPassword = async (id) => {
+    if (!window.confirm('Shifokorga yangi parol yaratilsinmi? Eski parol ishlamay qoladi.')) return;
+    try { const res = await api.post(`/admin/doctors/${id}/reset-password`, {}); setCreated(res.credentials); } catch (err) { setError(err.message); }
   };
 
   const changeLanguage = (lng) => {
@@ -87,10 +94,19 @@ export default function AdminPanel() {
           </div>
         </div>
 
+        {hospital && (
+          <div className={`mb-6 p-4 rounded-2xl text-sm border ${hospital.expired ? 'bg-red-500/10 border-red-500/30 text-red-200' : hospital.plan === 'pro' ? 'bg-amber-500/10 border-amber-500/30 text-amber-100' : 'bg-cyan-500/10 border-cyan-500/30 text-cyan-100'}`}>
+            <p className="font-bold">{hospital.name}: {hospital.plan === 'pro' ? 'Pro tarif' : 'Sinov tarifi'}{hospital.expired ? ' (muddati tugagan)' : hospital.daysLeft != null ? ` (${hospital.daysLeft} kun qoldi)` : ''}</p>
+            <p className="text-xs mt-1 opacity-90">
+              Shifokorlar: {hospital.maxDoctors == null ? hospital.usage.doctors : `${hospital.usage.doctors}/${hospital.maxDoctors}`} · Bemorlar: {hospital.maxPatients == null ? hospital.usage.patients : `${hospital.usage.patients}/${hospital.maxPatients}`}
+              {hospital.plan !== 'pro' && " · Cheksiz imkoniyat uchun Pro tarifga o'ting: yetkazib beruvchi bilan bog'laning."}
+            </p>
+          </div>
+        )}
         {error && <div className="bg-red-500/20 text-red-400 p-3 rounded-xl mb-6 text-sm border border-red-500/30">{error}</div>}
         {created && (
           <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 p-4 rounded-2xl mb-6 text-sm">
-            <p className="font-bold mb-1">Shifokor qo'shildi. Kirish ma'lumotlarini shifokorga bering (parol qayta ko'rsatilmaydi):</p>
+            <p className="font-bold mb-1">Kirish ma'lumotlarini shifokorga bering (parol qayta ko'rsatilmaydi):</p>
             <p className="font-mono">Login: {created.login} &nbsp; Parol: {created.password}</p>
             <button onClick={() => setCreated(null)} className="mt-2 text-xs underline">Yopish</button>
           </div>
@@ -120,7 +136,10 @@ export default function AdminPanel() {
                       <p className="text-xs text-slate-500 mt-1">Bemorlar: {d.patient_count} · Reyting: {d.avg_rating ? `${d.avg_rating}/5` : "yo'q"}</p>
                     </div>
                   </div>
+                  <div className="flex gap-2">
+                  <button onClick={() => resetDoctorPassword(d.id)} title="Yangi parol" className="p-3 bg-slate-500/10 text-slate-300 rounded-xl hover:bg-slate-600 hover:text-white transition-all"><KeyRound className="w-5 h-5" /></button>
                   <button onClick={() => removeDoctor(d.id)} className="p-3 bg-red-500/10 text-red-400 rounded-xl hover:bg-red-500 hover:text-white transition-all"><Trash2 className="w-5 h-5" /></button>
+                  </div>
                 </div>
               ))}
             </div>
