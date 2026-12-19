@@ -3,11 +3,16 @@ import { Link } from 'react-router-dom';
 import DoctorLogin from './DoctorLogin';
 import { Globe, ChevronDown, LogOut, User, CheckCircle, XCircle, Activity, HeartPulse, PlusCircle, Utensils } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
+import { api } from '../api';
 
 export default function DoctorPanel() {
   const { t, i18n } = useTranslation();
   const [isLangOpen, setIsLangOpen] = useState(false);
-  const [user, setUser] = useState(null);
+  const { user, loading, logout } = useAuth();
+  const [created, setCreated] = useState(null);
+  const [error, setError] = useState('');
+  const isDoctor = user?.role === 'doctor';
   const [patients, setPatients] = useState([]);
   
   // Yangi bemor qo'shish formasi holati
@@ -24,39 +29,29 @@ export default function DoctorPanel() {
     setIsLangOpen(false);
   };
 
-  // Bemorlarni yuklash
+  // Bemorlarni yuklash (har 30 soniyada yangilanadi)
   useEffect(() => {
-    const savedPatients = JSON.parse(localStorage.getItem('mahalla_patients') || '[]');
-    setPatients(savedPatients);
-  }, []);
+    if (!isDoctor) return;
+    const load = () => api.get('/doctor/patients').then((d) => setPatients(d.patients)).catch((e) => setError(e.message));
+    load();
+    const t = setInterval(load, 30000);
+    return () => clearInterval(t);
+  }, [isDoctor]);
 
-  // Yangi bemor qo'shish (ID va parol generatsiyasi bilan)
-  const handleAddPatient = (e) => {
+  // Yangi bemor qo'shish: ID va parolni server yaratadi
+  const handleAddPatient = async (e) => {
     e.preventDefault();
-    
-    // Bemor uchun avtomatik ID va Parol yaratish
-    const patientId = `PAT-${Math.floor(1000 + Math.random() * 9000)}`;
-    const patientPassword = Math.floor(100000 + Math.random() * 900000).toString(); // 6 xonali parol
-
-    const newPatientData = { 
-      ...newPatient, 
-      id: Date.now(), 
-      taken: false,
-      loginId: patientId,
-      loginPassword: patientPassword
-    };
-
-    const updatedPatients = [...patients, newPatientData];
-    setPatients(updatedPatients);
-    localStorage.setItem('mahalla_patients', JSON.stringify(updatedPatients));
-    
-    // Doktorga yaratilgan ID va parolni ko'rsatish
-    alert(`Bemor qo'shildi!\n\nBemorning kirish ID raqami: ${patientId}\nBemorning paroli: ${patientPassword}\n\nIltimos, ushbu ma'lumotlarni bemorga bering.`);
-    
-    setNewPatient({ name: '', diseaseLevel: 'yengil', medicine: '', time: '', diet: '' });
+    setError('');
+    try {
+      const res = await api.post('/doctor/patients', newPatient);
+      setPatients((prev) => [res.patient, ...prev]);
+      setCreated(res.credentials);
+      setNewPatient({ name: '', diseaseLevel: 'yengil', medicine: '', time: '', diet: '' });
+    } catch (err) { setError(err.message); }
   };
 
-  if (!user) return <DoctorLogin onLoginSuccess={setUser} />;
+  if (loading) return <div className="min-h-screen bg-slate-950" />;
+  if (!isDoctor) return <DoctorLogin />;
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-doctor font-sans text-white">
@@ -84,13 +79,21 @@ export default function DoctorPanel() {
             )}
           </div>
 
-          <button onClick={() => setUser(null)} className="flex items-center gap-2 px-4 py-2 bg-red-500/10 text-red-400 border border-red-500/30 rounded-xl hover:bg-red-500/20 transition-all">
+          <button onClick={logout} className="flex items-center gap-2 px-4 py-2 bg-red-500/10 text-red-400 border border-red-500/30 rounded-xl hover:bg-red-500/20 transition-all">
             <LogOut className="w-5 h-5" /> Chiqish
           </button>
         </div>
       </header>
 
       <main className="relative z-10 p-6 max-w-7xl mx-auto mt-4">
+        {error && <div className="bg-red-500/20 text-red-400 p-3 rounded-xl mb-6 text-sm border border-red-500/30">{error}</div>}
+        {created && (
+          <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 p-4 rounded-2xl mb-6 text-sm">
+            <p className="font-bold mb-1">Bemor qo'shildi. Kirish ma'lumotlarini bemorga bering (parol qayta ko'rsatilmaydi):</p>
+            <p className="font-mono">ID: {created.login} &nbsp; Parol: {created.password}</p>
+            <button onClick={() => setCreated(null)} className="mt-2 text-xs underline">Yopish</button>
+          </div>
+        )}
         {/* Statistika */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-slate-900/50 backdrop-blur-xl border border-blue-500/20 p-6 rounded-3xl shadow-lg flex items-center gap-4">

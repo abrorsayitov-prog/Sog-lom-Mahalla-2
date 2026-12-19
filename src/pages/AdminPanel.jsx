@@ -1,21 +1,50 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import AdminLogin from '../components/AdminLogin';
 import { Globe, ChevronDown, UserPlus, Users, LogOut, Trash2, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
+import { api } from '../api';
 
 export default function AdminPanel() {
   const { t, i18n } = useTranslation();
   const [isLangOpen, setIsLangOpen] = useState(false);
-  const [user, setUser] = useState(null); // Auth tizimi uchun
+  const { user, loading, logout } = useAuth();
+  const [doctors, setDoctors] = useState([]);
+  const [form, setForm] = useState({ name: '', specialty: '', phone: '' });
+  const [created, setCreated] = useState(null);
+  const [error, setError] = useState('');
+  const isAdmin = user?.role === 'admin';
+
+  const loadDoctors = useCallback(() => {
+    api.get('/admin/doctors').then((d) => setDoctors(d.doctors)).catch((e) => setError(e.message));
+  }, []);
+
+  useEffect(() => { if (isAdmin) loadDoctors(); }, [isAdmin, loadDoctors]);
+
+  const addDoctor = async (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      const res = await api.post('/admin/doctors', form);
+      setCreated(res.credentials);
+      setForm({ name: '', specialty: '', phone: '' });
+      loadDoctors();
+    } catch (err) { setError(err.message); }
+  };
+
+  const removeDoctor = async (id) => {
+    if (!window.confirm("Shifokor va uning barcha bemorlari o'chiriladi. Davom etasizmi?")) return;
+    try { await api.del(`/admin/doctors/${id}`); loadDoctors(); } catch (err) { setError(err.message); }
+  };
 
   const changeLanguage = (lng) => {
     i18n.changeLanguage(lng);
     setIsLangOpen(false);
   };
 
-  // Agar foydalanuvchi kirmagan bo'lsa, Kirish oynasini ko'rsat
-  if (!user) return <AdminLogin onLoginSuccess={setUser} />;
+  if (loading) return <div className="min-h-screen bg-slate-950" />;
+  if (!isAdmin) return <AdminLogin />;
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-slate-950 font-sans text-white">
@@ -44,7 +73,7 @@ export default function AdminPanel() {
             )}
           </div>
 
-          <button onClick={() => setUser(null)} className="flex items-center gap-2 px-4 py-2 bg-red-500/10 text-red-400 border border-red-500/30 rounded-xl hover:bg-red-500/20 transition-all">
+          <button onClick={logout} className="flex items-center gap-2 px-4 py-2 bg-red-500/10 text-red-400 border border-red-500/30 rounded-xl hover:bg-red-500/20 transition-all">
             <LogOut className="w-5 h-5" /> Chiqish
           </button>
         </div>
@@ -58,31 +87,42 @@ export default function AdminPanel() {
           </div>
         </div>
 
+        {error && <div className="bg-red-500/20 text-red-400 p-3 rounded-xl mb-6 text-sm border border-red-500/30">{error}</div>}
+        {created && (
+          <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 p-4 rounded-2xl mb-6 text-sm">
+            <p className="font-bold mb-1">Shifokor qo'shildi. Kirish ma'lumotlarini shifokorga bering (parol qayta ko'rsatilmaydi):</p>
+            <p className="font-mono">Login: {created.login} &nbsp; Parol: {created.password}</p>
+            <button onClick={() => setCreated(null)} className="mt-2 text-xs underline">Yopish</button>
+          </div>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="bg-slate-900/50 backdrop-blur-xl border border-cyan-500/20 p-8 rounded-3xl shadow-lg relative overflow-hidden group">
             <h2 className="text-xl font-bold flex items-center gap-3 mb-6 text-cyan-300"><UserPlus className="w-6 h-6" /> Yangi Vrach Qo'shish</h2>
-            <form className="space-y-5">
-              <input type="text" placeholder="F.I.Sh (Dr. Sobir Alimov)" className="w-full bg-slate-950/50 border border-slate-700 rounded-xl p-4 text-sm focus:border-cyan-500 outline-none placeholder-slate-500 text-white" />
-              <input type="text" placeholder="Mutaxassisligi (Kardiolog)" className="w-full bg-slate-950/50 border border-slate-700 rounded-xl p-4 text-sm focus:border-cyan-500 outline-none placeholder-slate-500 text-white" />
-              <input type="text" placeholder="Telefon raqam (+998 90 123 45 67)" className="w-full bg-slate-950/50 border border-slate-700 rounded-xl p-4 text-sm focus:border-cyan-500 outline-none placeholder-slate-500 text-white" />
-              <button type="button" className="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl font-bold shadow-lg hover:shadow-cyan-500/50 transition-all transform hover:-translate-y-1">Ro'yxatga Olish</button>
+            <form onSubmit={addDoctor} className="space-y-5">
+              <input type="text" required placeholder="F.I.Sh (Dr. Sobir Alimov)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full bg-slate-950/50 border border-slate-700 rounded-xl p-4 text-sm focus:border-cyan-500 outline-none placeholder-slate-500 text-white" />
+              <input type="text" required placeholder="Mutaxassisligi (Kardiolog)" value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} className="w-full bg-slate-950/50 border border-slate-700 rounded-xl p-4 text-sm focus:border-cyan-500 outline-none placeholder-slate-500 text-white" />
+              <input type="tel" required placeholder="Telefon raqam (+998 90 123 45 67)" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full bg-slate-950/50 border border-slate-700 rounded-xl p-4 text-sm focus:border-cyan-500 outline-none placeholder-slate-500 text-white" />
+              <button type="submit" className="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-xl font-bold shadow-lg hover:shadow-cyan-500/50 transition-all transform hover:-translate-y-1">Ro'yxatga Olish</button>
             </form>
           </div>
 
           <div className="bg-slate-900/50 backdrop-blur-xl border border-cyan-500/20 p-8 rounded-3xl shadow-lg">
-            <h2 className="text-xl font-bold flex items-center gap-3 mb-6 text-cyan-300"><Users className="w-6 h-6" /> Vrachlar (1)</h2>
-            <div className="bg-slate-950/60 border border-slate-700/50 rounded-2xl p-5 flex justify-between items-center">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-cyan-500/10 rounded-full flex items-center justify-center text-cyan-400 border border-cyan-500/30"><ShieldCheck className="w-7 h-7" /></div>
-                <div>
-                  <h3 className="font-bold text-white text-lg">Dr. Alisher Qodirov</h3>
-                  <div className="flex items-center gap-2 mt-1">
-                    <div className="w-24 h-2 bg-slate-800 rounded-full overflow-hidden"><div className="h-full bg-green-500" style={{ width: '85%' }}></div></div>
-                    <span className="text-xs text-green-400 font-bold">85%</span>
+            <h2 className="text-xl font-bold flex items-center gap-3 mb-6 text-cyan-300"><Users className="w-6 h-6" /> Vrachlar ({doctors.length})</h2>
+            <div className="space-y-3">
+              {doctors.length === 0 && <p className="text-slate-500 text-center py-6">Hozircha shifokorlar yo'q.</p>}
+              {doctors.map((d) => (
+                <div key={d.id} className="bg-slate-950/60 border border-slate-700/50 rounded-2xl p-5 flex justify-between items-center">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 bg-cyan-500/10 rounded-full flex items-center justify-center text-cyan-400 border border-cyan-500/30"><ShieldCheck className="w-7 h-7" /></div>
+                    <div>
+                      <h3 className="font-bold text-white text-lg">{d.name}</h3>
+                      <p className="text-xs text-slate-400">{d.specialty} · {d.phone}</p>
+                      <p className="text-xs text-slate-500 mt-1">Bemorlar: {d.patient_count} · Reyting: {d.avg_rating ? `${d.avg_rating}/5` : "yo'q"}</p>
+                    </div>
                   </div>
+                  <button onClick={() => removeDoctor(d.id)} className="p-3 bg-red-500/10 text-red-400 rounded-xl hover:bg-red-500 hover:text-white transition-all"><Trash2 className="w-5 h-5" /></button>
                 </div>
-              </div>
-              <button className="p-3 bg-red-500/10 text-red-400 rounded-xl hover:bg-red-500 hover:text-white transition-all"><Trash2 className="w-5 h-5" /></button>
+              ))}
             </div>
           </div>
         </div>

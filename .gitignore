@@ -12,3 +12,10 @@ vitest.config.cjs.timestamp-*.mjs
 vitest.config.ts.timestamp-*.mjs
 vitest.config.mts.timestamp-*.mjs
 vitest.config.cts.timestamp-*.mjs
+server/.env
+server/data/
+server/node_modules/
+dist/
+*.swp
+*.swo
+*.save
