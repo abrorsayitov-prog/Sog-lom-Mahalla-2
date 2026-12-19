@@ -3,7 +3,7 @@ import LoginCard from '../components/LoginCard';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api';
 import { Link, useNavigate } from 'react-router-dom';
-import { Globe, ChevronDown, LogOut, Pill, Star, Phone, CheckCircle, XCircle, MessageSquare } from 'lucide-react';
+import { Globe, ChevronDown, LogOut, Pill, Star, Phone, CheckCircle, XCircle, MessageSquare, Utensils } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export default function PatientPanel() {
